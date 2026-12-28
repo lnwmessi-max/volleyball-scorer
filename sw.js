@@ -1,4 +1,4 @@
-const CACHE_NAME = 'racha-vb-scorer-v2';
+const CACHE_NAME = 'racha-vb-scorer-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -562,9 +562,32 @@
     .pos-num {
       font-size: clamp(1.35rem, 4vw, 1.9rem);
       font-weight: 800;
-      line-height: 1.05;
+      line-height: 1.1;
       color: #fff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      word-break: break-word;
+      max-width: 100%;
+      padding: 0 2px;
+    }
+
+    .pos-num.len-md {
+      font-size: clamp(0.95rem, 3.1vw, 1.35rem);
+    }
+
+    .pos-num.len-lg {
+      font-size: clamp(0.76rem, 2.5vw, 1.05rem);
+      line-height: 1.15;
+    }
+
+    .team-setup-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
     html[data-theme="light"] .pos-num {
@@ -1241,9 +1264,13 @@
             <input id="inpNameA" type="text" value="ทีม A" />
           </div>
           <div class="field">
-            <label>หมายเลข Libero ทีม A (เว้นว่างได้)</label>
-            <input id="inpLibA" type="text" inputmode="numeric" placeholder="เช่น 12" />
+            <label>Libero ทีม A (เบอร์หรือชื่อเล่น · เว้นว่างได้)</label>
+            <input id="inpLibA" type="text" inputmode="text" placeholder="เช่น 12 หรือ มิว" />
           </div>
+        </div>
+        <div class="team-setup-head">
+          <span>ตำแหน่งเริ่มต้นทีม A (เบอร์เสื้อ หรือ ชื่อเล่น)</span>
+          <button class="btn btn-sm" id="btnFillA" type="button">เติม คน 1–6</button>
         </div>
         <div class="pos-inputs" id="setupPosA"></div>
       </div>
@@ -1256,9 +1283,13 @@
             <input id="inpNameB" type="text" value="ทีม B" />
           </div>
           <div class="field">
-            <label>หมายเลข Libero ทีม B (เว้นว่างได้)</label>
-            <input id="inpLibB" type="text" inputmode="numeric" placeholder="เช่น 15" />
+            <label>Libero ทีม B (เบอร์หรือชื่อเล่น · เว้นว่างได้)</label>
+            <input id="inpLibB" type="text" inputmode="text" placeholder="เช่น 15 หรือ บอย" />
           </div>
+        </div>
+        <div class="team-setup-head">
+          <span>ตำแหน่งเริ่มต้นทีม B (เบอร์เสื้อ หรือ ชื่อเล่น)</span>
+          <button class="btn btn-sm" id="btnFillB" type="button">เติม คน 1–6</button>
         </div>
         <div class="pos-inputs" id="setupPosB"></div>
       </div>
@@ -1292,14 +1323,14 @@
         <input id="inpSubOut" type="text" disabled />
       </div>
       <div class="field">
-        <label>หมายเลขผู้เล่นที่ลงแทน</label>
-        <input id="inpSubIn" type="text" inputmode="numeric" placeholder="กรอกหมายเลขเสื้อ" />
+        <label>หมายเลขเสื้อ หรือ ชื่อเล่นผู้เล่นที่ลงแทน</label>
+        <input id="inpSubIn" type="text" inputmode="text" placeholder="เช่น 7 หรือ ต้น" />
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
         <button class="btn" id="btnDoLiberoSwap" type="button" style="background:var(--libero-bg);color:#fff;border-color:#a78bfa;">สลับ Libero</button>
         <button class="btn btn-primary" id="btnDoSub" type="button">บันทึกการเปลี่ยนตัว</button>
       </div>
-      <button class="btn btn-sm" id="btnDoEditOnly" type="button">แก้ไขหมายเลขเฉยๆ (ไม่นับเปลี่ยนตัว)</button>
+      <button class="btn btn-sm" id="btnDoEditOnly" type="button">แก้ไขชื่อ/หมายเลขเฉยๆ (ไม่นับเปลี่ยนตัว)</button>
     </div>
   </div>
 
@@ -1321,7 +1352,7 @@
       </div>
       <div class="field">
         <label>หมายเลขผู้เล่น / โค้ช</label>
-        <input id="inpSanctionWho" type="text" placeholder="เช่น #7 หรือ โค้ช" />
+        <input id="inpSanctionWho" type="text" placeholder="เช่น 7, ต้น หรือ โค้ช" />
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn btn-danger" id="btnSaveSanction" type="button">บันทึกใบลงโทษ</button>
@@ -1523,7 +1554,7 @@
         if (state.serving !== teamKey) {
           state.serving = teamKey;
           rotateTeam(teamKey, true);
-          rotatedMsg = ` · เปลี่ยนเสิร์ฟ & หมุนตำแหน่ง (ผู้เสิร์ฟ #${t.pos[0]})`;
+          rotatedMsg = ` · เปลี่ยนเสิร์ฟ & หมุนตำแหน่ง (ผู้เสิร์ฟ ${fmtPlayer(t.pos[0])})`;
         }
 
         addLog(`${t.name} +1 แต้ม${reason ? ` (${reason})` : ''}${rotatedMsg}`);
@@ -1640,7 +1671,7 @@
           if (t.liberoActivePos === 0 || t.liberoActivePos === 3) {
             const posName = t.liberoActivePos === 0 ? 'I (ตำแหน่งเสิร์ฟ)' : 'IV (แถวหน้า)';
             showAlert(
-              `⚠️ Libero ${t.name} (#${t.libero}) หมุนมาถึง ${posName} ต้องสลับตัวจริง (#${t.liberoReplacedPlayer || '?'}) กลับลงสนาม`,
+              `⚠️ Libero ${t.name} (${fmtPlayer(t.libero)}) หมุนมาถึง ${posName} ต้องสลับตัวจริง (${fmtPlayer(t.liberoReplacedPlayer)}) กลับลงสนาม`,
               'danger',
               [{
                 label: 'สลับตัวจริงกลับ',
@@ -1664,7 +1695,7 @@
         t.pos[pIdx] = orig;
         t.liberoActivePos = null;
         t.liberoReplacedPlayer = null;
-        addLog(`Libero ${t.name} ออกจากสนาม · #${orig} กลับลงตำแหน่ง ${ROMAN[pIdx]}`);
+        addLog(`Libero ${t.name} ออกจากสนาม · ${fmtPlayer(orig)} กลับลงตำแหน่ง ${ROMAN[pIdx]}`);
         saveState();
         render();
       }
@@ -1735,9 +1766,10 @@
           cell.appendChild(icon);
         }
 
-        const num = document.createElement('div');
-        num.className = 'pos-num';
-        num.textContent = t.pos[posIdx];
+        const labelText = String(t.pos[posIdx] || "");
+        const num = document.createElement("div");
+        num.className = "pos-num" + (labelText.length >= 5 ? " len-lg" : labelText.length >= 3 ? " len-md" : "");
+        num.textContent = labelText;
         cell.appendChild(num);
 
         if (t.liberoActivePos === posIdx) {
@@ -1889,7 +1921,7 @@
           card.innerHTML = `
             <div class="team-tool-title">
               <span><span class="dot-${k.toLowerCase()}"></span> ${escapeHtml(t.name)}</span>
-              <span style="color:var(--muted);font-weight:500;">เสิร์ฟ: #${escapeHtml(t.pos[0])}</span>
+              <span style="color:var(--muted);font-weight:500;">เสิร์ฟ: ${escapeHtml(fmtPlayer(t.pos[0]))}</span>
             </div>
             <div class="tool-btn-row">
               <button class="btn btn-sm" data-act="to" data-team="${k}">⏱️ เวลานอก (${t.timeouts}/2)</button>
@@ -1935,6 +1967,12 @@
 
         checkLiberoAlerts();
         applySavedLogo();
+      }
+
+      function fmtPlayer(v) {
+        const s = String(v || "").trim();
+        if (!s) return "?";
+        return /^\d+$/.test(s) ? `#${s}` : s;
       }
 
       function escapeHtml(s) {
@@ -1992,7 +2030,7 @@
           ROMAN.forEach((r, idx) => {
             const f = document.createElement('div');
             f.className = 'field';
-            f.innerHTML = `<label>ตำแหน่ง ${r}</label><input id="pos_${k}_${idx}" type="text" inputmode="numeric" value="${escapeHtml(state.teams[k].pos[idx])}" />`;
+            f.innerHTML = `<label>ตำแหน่ง ${r}</label><input id="pos_${k}_${idx}" type="text" inputmode="text" placeholder="เบอร์/ชื่อเล่น" value="${escapeHtml(state.teams[k].pos[idx])}" />`;
             wrap.appendChild(f);
           });
         });
@@ -2000,6 +2038,18 @@
         document.getElementById('setupError').style.display = 'none';
         document.getElementById('modalSetup').classList.add('open');
       }
+
+      document.getElementById('btnFillA').onclick = () => {
+        ['คน 1', 'คน 2', 'คน 3', 'คน 4', 'คน 5', 'คน 6'].forEach((v, i) => {
+          document.getElementById(`pos_A_${i}`).value = v;
+        });
+      };
+
+      document.getElementById('btnFillB').onclick = () => {
+        ['คน 1', 'คน 2', 'คน 3', 'คน 4', 'คน 5', 'คน 6'].forEach((v, i) => {
+          document.getElementById(`pos_B_${i}`).value = v;
+        });
+      };
 
       document.getElementById('btnLoadDemo').onclick = () => {
         document.getElementById('inpNameA').value = 'รร.ราชานุเคราะห์';
@@ -2019,9 +2069,9 @@
 
         const checkDup = (arr, lib, teamName) => {
           const all = arr.filter(Boolean);
-          if (all.length < 6) return `${teamName} ต้องกรอกหมายเลขผู้เล่นให้ครบทั้ง 6 ตำแหน่ง`;
-          if (new Set(all).size !== all.length) return `${teamName} มีหมายเลขผู้เล่นซ้ำกันในสนาม`;
-          if (lib && all.includes(lib)) return `${teamName} หมายเลข Libero ซ้ำกับผู้เล่นในสนาม`;
+          if (all.length < 6) return `${teamName} ต้องกรอกเบอร์เสื้อหรือชื่อเล่นให้ครบทั้ง 6 ตำแหน่ง`;
+          if (new Set(all).size !== all.length) return `${teamName} มีชื่อหรือเบอร์ผู้เล่นซ้ำกันในสนาม`;
+          if (lib && all.includes(lib)) return `${teamName} Libero ซ้ำกับผู้เล่นในสนาม`;
           return '';
         };
 
@@ -2061,7 +2111,7 @@
         activeSubContext = { teamKey, posIdx };
         const t = state.teams[teamKey];
         document.getElementById('subModalTitle').textContent = `🔄 ${t.name} · ตำแหน่ง ${ROMAN[posIdx]}`;
-        document.getElementById('inpSubOut').value = `#${t.pos[posIdx]}${t.liberoActivePos === posIdx ? ' (Libero)' : ''}`;
+        document.getElementById('inpSubOut').value = `${fmtPlayer(t.pos[posIdx])}${t.liberoActivePos === posIdx ? " (Libero)" : ""}`;
         document.getElementById('inpSubIn').value = '';
 
         const libBtn = document.getElementById('btnDoLiberoSwap');
@@ -2070,8 +2120,8 @@
         } else {
           libBtn.style.display = 'inline-flex';
           libBtn.textContent = t.liberoActivePos === posIdx
-            ? `สลับ #${t.liberoReplacedPlayer || '?'} กลับ`
-            : `ส่ง Libero #${t.libero} ลง`;
+            ? `สลับ ${fmtPlayer(t.liberoReplacedPlayer)} กลับ`
+            : `ส่ง Libero ${fmtPlayer(t.libero)} ลง`;
         }
 
         document.getElementById('modalSub').classList.add('open');
@@ -2087,7 +2137,7 @@
           t.pos[posIdx] = orig;
           t.liberoActivePos = null;
           t.liberoReplacedPlayer = null;
-          addLog(`Libero ${t.name} ออกจากสนาม · #${orig} กลับลง ${ROMAN[posIdx]}`);
+          addLog(`Libero ${t.name} ออกจากสนาม · ${fmtPlayer(orig)} กลับลง ${ROMAN[posIdx]}`);
         } else {
           if (t.liberoActivePos !== null) {
             t.pos[t.liberoActivePos] = t.liberoReplacedPlayer || '?';
@@ -2095,7 +2145,7 @@
           t.liberoReplacedPlayer = t.pos[posIdx];
           t.liberoActivePos = posIdx;
           t.pos[posIdx] = t.libero;
-          addLog(`Libero ${t.name} (#${t.libero}) ลงแทน #${t.liberoReplacedPlayer} ที่ ${ROMAN[posIdx]}`);
+          addLog(`Libero ${t.name} (${fmtPlayer(t.libero)}) ลงแทน ${fmtPlayer(t.liberoReplacedPlayer)} ที่ ${ROMAN[posIdx]}`);
         }
         document.getElementById('modalSub').classList.remove('open');
         saveState();
@@ -2117,7 +2167,7 @@
         t.pos[posIdx] = inNum;
         t.subsUsed += 1;
         t.subPairs.push({ starter: outNum, sub: inNum });
-        addLog(`🔄 เปลี่ยนตัว ${t.name}: #${outNum} ออก → #${inNum} เข้า (ครั้งที่ ${t.subsUsed}${state.meta.subRule === 'fivb' ? '/6' : ''})`);
+        addLog(`🔄 เปลี่ยนตัว ${t.name}: ${fmtPlayer(outNum)} ออก → ${fmtPlayer(inNum)} เข้า (ครั้งที่ ${t.subsUsed}${state.meta.subRule === 'fivb' ? '/6' : ''})`);
         document.getElementById('modalSub').classList.remove('open');
         saveState();
         render();
@@ -2131,7 +2181,7 @@
         if (!inNum) return;
         pushUndo();
         t.pos[posIdx] = inNum;
-        addLog(`แก้ไขหมายเลข ${t.name} ตำแหน่ง ${ROMAN[posIdx]} เป็น #${inNum}`);
+        addLog(`แก้ไขผู้เล่น ${t.name} ตำแหน่ง ${ROMAN[posIdx]} เป็น ${fmtPlayer(inNum)}`);
         document.getElementById('modalSub').classList.remove('open');
         saveState();
         render();
